@@ -1,0 +1,184 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Транспортный билет</title>
+  <style>
+    :root {
+      --btn-size: 160px;
+      --green: #14b814;
+      --light-blue: #4fdfff;
+      --soft-yellow: #ffe680;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; font-family: system-ui, sans-serif; }
+    body { color: #fff; }
+
+    /* ФОН: тёмный */
+    .scene {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #111;
+    }
+
+    /* ONLINE — ярко голубой с сиянием */
+    .online {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      font-weight: 900;
+      font-size: 1.2rem;
+      color: var(--light-blue);
+      text-shadow:
+        0 0 6px var(--light-blue),
+        0 0 12px var(--light-blue),
+        0 0 18px var(--light-blue);
+    }
+
+    /* Количество оплат */
+    .counter {
+      position: absolute;
+      top: 16px;
+      left: 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      background: rgba(0,0,0,0.4);
+      padding: 6px 12px;
+      border-radius: 10px;
+    }
+
+    /* Кнопка оплатить */
+    .pay-btn {
+      position: relative;
+      z-index: 2;
+      width: var(--btn-size);
+      height: var(--btn-size);
+      border: none;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #27d627, var(--green));
+      color: #fff;
+      font-size: 1.2rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(20,184,20,0.45);
+      transition: filter 0.2s ease;
+    }
+    .pay-btn:hover { filter: brightness(1.05); }
+    .pay-btn[disabled] { cursor: not-allowed; opacity: 0.6; }
+
+    /* Анимация подпрыгивания */
+    @keyframes bounce {
+      0%   { transform: scale(1) translateY(0); }
+      30%  { transform: scale(1.05) translateY(-8px); }
+      60%  { transform: scale(0.98) translateY(2px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+    .bouncing {
+      animation: bounce 0.4s ease;
+    }
+
+    /* Сообщение об успешной оплате */
+    .toast {
+      position: absolute;
+      inset: 0;
+      display: none;
+      place-items: center;
+      z-index: 3;
+      background: rgba(0,0,0,0.35);
+      backdrop-filter: blur(3px);
+    }
+    .toast.show { display: grid; }
+    .toast .box {
+      background: rgba(34,197,94,0.95);
+      color: #062b0e;
+      padding: 24px 30px;
+      border-radius: 18px;
+      font-weight: 900;
+      font-size: clamp(20px, 4vw, 36px);
+      box-shadow: 0 12px 34px rgba(0,0,0,0.35);
+    }
+
+    /* Подпись снизу */
+    .footer {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--soft-yellow);
+      text-shadow:
+        0 0 6px var(--soft-yellow),
+        0 0 12px var(--soft-yellow),
+        0 0 18px var(--soft-yellow);
+    }
+
+    @media (max-width: 420px) {
+      :root { --btn-size: 140px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <div class="counter">Кол-во оплат: <span id="count">0</span></div>
+    <div class="online">ONLINE</div>
+    <button id="payBtn" class="pay-btn">Оплатить</button>
+    <div id="toast" class="toast">
+      <div class="box">Оплата успешна</div>
+    </div>
+    <div class="footer">Оплата за проезд</div>
+  </div>
+
+  <script>
+    const btn = document.getElementById('payBtn');
+    const toast = document.getElementById('toast');
+    const counter = document.getElementById('count');
+    let counting = false;
+    let timerId = null;
+    let totalPayments = 0;
+
+    function startCountdown(seconds = 5) {
+      if (counting) return;
+      counting = true;
+      btn.disabled = true;
+
+      // анимация подпрыгивания
+      btn.classList.add('bouncing');
+      setTimeout(() => btn.classList.remove('bouncing'), 400);
+
+      let left = seconds;
+      const originalText = 'Оплатить';
+      btn.textContent = `${originalText} (${left})`;
+
+      timerId = setInterval(() => {
+        left--;
+        if (left > 0) {
+          btn.textContent = `${originalText} (${left})`;
+        } else {
+          clearInterval(timerId);
+          btn.textContent = originalText;
+          showSuccess();
+          counting = false;
+          btn.disabled = false;
+        }
+      }, 1000);
+    }
+
+    function showSuccess() {
+      toast.classList.add('show');
+      totalPayments++;
+      counter.textContent = totalPayments;
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2500);
+    }
+
+    btn.addEventListener('click', () => startCountdown(5));
+  </script>
+</body>
+</html>
